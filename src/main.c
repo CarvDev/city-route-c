@@ -10,21 +10,29 @@
 #include "sistema.h"
 
 int main(int argc, char **argv) {
-    // Força o terminal do Windows a interpretar os bytes enviados para stdout como UTF-8
     #ifdef _WIN32
-        SetConsoleOutputCP(CP_UTF8);
-        SetConsoleCP(CP_UTF8);
+    /* 
+      * Força o terminal do Windows a interpretar os bytes enviados 
+      * para stdout como UTF-8, para uso de acentos e outros 
+      * caracteres especiais.
+    */
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    setlocale(LC_CTYPE, ".UTF-8");
+    #else 
+    setlocale(LC_CTYPE, ""); // Padrão para sistemas POSIX
     #endif
-
-    setlocale(LC_CTYPE, "");    // Para uso de acentos e caracteres UTF-8
-    setlocale(LC_NUMERIC, "C"); // Para uso de '.' como separador decimal
+    setlocale(LC_NUMERIC, "C"); // Manter '.' como separador decimal
     
+    /* Tratamento dos argumentos cli */
+    // --help
     if (argc == 2 && argv[1] != NULL &&
         (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
         exibir_ajuda();
         return 0;
     }
 
+    // Argumentos desconhecidos
     if (argc != 1) {
         if (argc == 2 && argv[1] != NULL) {
             fprintf(stderr, "[ERRO] Opção desconhecida: %s\n", argv[1]);
@@ -35,6 +43,8 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+
+    /* Execução principal */
     Sistema s;
     if (!sistema_iniciar(&s)) return 1;
     iniciar_menu(&s);
