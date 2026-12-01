@@ -6,8 +6,10 @@
 #include <windows.h>
 #endif
 
+#include "caminhos_dados.h"
 #include "menu.h"
 #include "sistema.h"
+#include "utils.h"
 
 int main(int argc, char **argv) {
     #ifdef _WIN32
@@ -24,7 +26,7 @@ int main(int argc, char **argv) {
     #endif
     setlocale(LC_NUMERIC, "C"); // Manter '.' como separador decimal
     
-    /* Tratamento dos argumentos cli */
+    /* --- Tratamento dos argumentos cli --- */
     // --help
     if (argc == 2 && argv[1] != NULL &&
         (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
@@ -44,7 +46,17 @@ int main(int argc, char **argv) {
     }
 
 
-    /* Execução principal */
+    /* --- Execução principal --- */
+    // Cria o diretório de dados se não existir
+    if (!diretorio_existe(DIR_DADOS)) {
+        if (!criar_diretorio(DIR_DADOS)) {
+            fprintf(stderr, "[ERRO] Falha ao criar o diretório '%s': ", DIR_DADOS);
+            perror("");
+            return 1;
+        }
+    }
+
+    // Inicia o sistema
     Sistema s;
     if (!sistema_iniciar(&s)) return 1;
     iniciar_menu(&s);

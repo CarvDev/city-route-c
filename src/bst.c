@@ -110,30 +110,48 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto) {
 }
 
 /*
+ * Contagem recursiva dos nós da BST.
+ *
+ * Soma 1 (nó atual) às contagens das subárvores esquerda e direita. O caso
+ * base silencioso trata árvore vazia ou subárvore inexistente.
+ */
+size_t bst_contar(const NoBST *raiz) {
+    if (raiz == NULL) {
+        return 0;
+    }
+
+    return 1 + bst_contar(raiz->esq) + bst_contar(raiz->dir);
+}
+
+/*
  * Listagem dos pontos em ordem crescente de id_ponto (percurso em-ordem: esq -> raiz -> dir).
  *
  * O percurso em-ordem em uma BST visita os nós em sequência estritamente
  * ordenada por sua chave de busca. O caso base simplesmente retorna sem
  * emitir mensagens para não poluir a saída a cada nó folha visitado.
  */
-void bst_listar_em_ordem(const NoBST *raiz) {
-    /* Caso base: nó nulo encerra o ramo sem imprimir mensagens espúrias */
-    if (raiz == NULL) {
+void bst_listar_em_ordem_arquivo(FILE *saida, const NoBST *raiz) {
+    /* Caso base: fluxo nulo ou nó nulo encerram o ramo sem mensagens espúrias */
+    if (saida == NULL || raiz == NULL) {
         return;
     }
 
     /* 1. Visita recursivamente todos os elementos menores (subárvore esquerda) */
-    bst_listar_em_ordem(raiz->esq);
+    bst_listar_em_ordem_arquivo(saida, raiz->esq);
 
     /* 2. Processa o elemento do nó corrente */
-    printf("ID: %d | Nome: %s | Latitude: %.6f | Longitude: %.6f\n",
+    fprintf(saida, "ID: %d | Nome: %s | Latitude: %.6f | Longitude: %.6f\n",
            raiz->ponto.id_ponto,
            raiz->ponto.nome_local,
            raiz->ponto.latitude,
            raiz->ponto.longitude);
 
     /* 3. Visita recursivamente todos os elementos maiores (subárvore direita) */
-    bst_listar_em_ordem(raiz->dir);
+    bst_listar_em_ordem_arquivo(saida, raiz->dir);
+}
+
+void bst_listar_em_ordem(const NoBST *raiz) {
+    bst_listar_em_ordem_arquivo(stdout, raiz);
 }
 
 /*

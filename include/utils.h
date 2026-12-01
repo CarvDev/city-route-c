@@ -44,3 +44,22 @@ static inline int mul_estoura_size(size_t a, size_t b) {
         return b != 0 && a > (SIZE_MAX / b);
     #endif
 }
+
+/*
+ * Função: criar_diretorio.
+ * Complexidade Temporal: O(1) no pior caso.
+ * Cria o diretório indicado por `nome` com permissões POSIX 0755
+ * (rwxr-xr-x), sujeitas ao umask do processo. Em Windows nativo, usa _mkdir
+ * e as permissões são ignoradas (o controle é feito por ACLs).
+ * Retorna 1 em caso de sucesso ou 0 em caso de falha, se `nome` 
+ * for NULL/vazio ou se já houver um arquivo/diretório com esse nome.
+ */
+int criar_diretorio(const char *nome);
+
+/*
+ * Função: diretorio_existe.
+ * Complexidade Temporal: O(1) no pior caso.
+ * Retorna 1 se `nome` existir e for um diretório, ou 0 caso contrário
+ * (inclusive se `nome` for NULL, vazio, não existir ou for um arquivo).
+ */
+int diretorio_existe(const char *nome);

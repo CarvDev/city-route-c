@@ -1,5 +1,6 @@
 #include "ui_ponto.h"
 #include "bst.h"
+#include "caminhos_dados.h"
 #include "entrada.h"
 #include "menu.h"
 #include "utils.h"
@@ -89,13 +90,40 @@ static void acao_buscar_ponto(struct Sistema *s) {
 static void acao_listar_pontos(struct Sistema *s) {
     if (s->pontos == NULL) {
         fprintf(stderr, "[AVISO] Nenhum ponto cadastrado. ");
-        pausar(PAUSA_PADRAO);
-        return;
+        goto fim;
     }
 
-    puts(LINHA_PADRAO);
-    bst_listar_em_ordem(s->pontos);
-    puts(LINHA_PADRAO);
+    size_t qtd = bst_contar(s->pontos);
+
+    if (qtd > 30) {
+        printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_PONTOS);
+        FILE *arquivo = fopen(ARQ_PONTOS, "w");
+
+        if (arquivo == NULL) {
+            fprintf(stderr, "[ERRO] Falha ao criar o arquivo '%s': ", ARQ_PONTOS);
+            perror("");
+            goto fim;
+        }
+
+        bst_listar_em_ordem_arquivo(arquivo, s->pontos);
+
+        int falhou = ferror(arquivo) != 0;
+        if (fclose(arquivo) != 0) falhou = 1;
+
+        if (falhou) {
+            fprintf(stderr, "[ERRO] Falha ao gravar o arquivo '%s': ", ARQ_PONTOS);
+            perror("");
+            goto fim;
+        }
+
+        printf("[OK] %zu pontos gravados em '%s'.\n", qtd, ARQ_PONTOS);
+    } else {
+        puts(LINHA_PADRAO);
+        bst_listar_em_ordem(s->pontos);
+        puts(LINHA_PADRAO);
+    }
+
+    fim:
     pausar(PAUSA_PADRAO);
 }
 
