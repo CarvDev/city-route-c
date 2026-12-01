@@ -1,6 +1,7 @@
 #ifndef BST_H
 #define BST_H
 
+#include <stdio.h>
 #include "tipos.h"
 
 /*
@@ -27,10 +28,28 @@ NoBST *bst_inserir(NoBST *raiz, PontoEntrega ponto, int *ok);
 const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
 
 /*
+ * Conta recursivamente a quantidade de nós (pontos) da BST.
+ * Retorna 0 para árvore vazia e aceita raiz == NULL.
+ *
+ * O(n): percorre todos os nós da árvore.
+ */
+size_t bst_contar(const NoBST *raiz);
+
+/*
  * Percorre recursivamente a BST em-ordem (esq -> raiz -> dir) para imprimir
- * todos os pontos cadastrados em ordem crescente de id_ponto.
+ * todos os pontos cadastrados em ordem crescente de id_ponto no fluxo `saida`.
  * Formata os dados de forma legível (ID, Nome, Latitude, Longitude).
- * Não imprime mensagens extras caso a raiz seja nula (caso base silencioso).
+ * Não imprime mensagens extras caso a raiz seja nula (caso base silencioso)
+ * nem faz nada se `saida` for NULL.
+ *
+ * O(n): imprime todos os pontos em ordem crescente.
+ */
+void bst_listar_em_ordem_arquivo(FILE *saida, const NoBST *raiz);
+
+/*
+ * Percorre recursivamente a BST em-ordem (esq -> raiz -> dir) para imprimir
+ * todos os pontos cadastrados em ordem crescente de id_ponto na saída padrão.
+ * É um wrapper de bst_listar_em_ordem_arquivo para stdout.
  *
  * O(n): imprime todos os pontos em ordem crescente.
  */

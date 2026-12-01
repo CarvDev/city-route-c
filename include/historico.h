@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdio.h>
 #include "tipos.h"
 
 /*
@@ -28,9 +29,17 @@ Historico *historico_inicializar(void);
 int historico_registrar(Historico *hist, Pedido pedido);
 
 /*
+ * Função: historico_listar_arquivo.
+ * Complexidade Temporal: O(n) no pior caso, para n despachos.
+ * Exibe os pedidos na ordem em que foram despachados no fluxo `saida`.
+ * Não faz nada se `saida` ou `hist` for NULL.
+ */
+void historico_listar_arquivo(FILE *saida, const Historico *hist);
+
+/*
  * Função: historico_listar.
  * Complexidade Temporal: O(n) no pior caso, para n despachos.
- * Exibe os pedidos na ordem em que foram despachados.
+ * Exibe os pedidos na ordem em que foram despachados na saída padrão.
  */
 void historico_listar(const Historico *hist);
 

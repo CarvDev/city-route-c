@@ -1,4 +1,5 @@
 #include "ui_historico.h"
+#include "caminhos_dados.h"
 #include "entrada.h"
 #include "historico.h"
 #include "menu.h"
@@ -10,12 +11,39 @@
 static void acao_listar_historico(struct Sistema *s) {
     if (s->historico->tamanho == 0) {
         fprintf(stderr, "[AVISO] Nenhum pedido despachado. ");
+        goto fim;
+    }
+
+    if (s->historico->tamanho > 30) {
+        printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_HISTORICO);
+        FILE *arquivo = fopen(ARQ_HISTORICO, "w");
+
+        if (arquivo == NULL) {
+            fprintf(stderr, "[ERRO] Falha ao criar o arquivo '%s': ", ARQ_HISTORICO);
+            perror("");
+            goto fim;
+        }
+
+        historico_listar_arquivo(arquivo, s->historico);
+
+        int falhou = ferror(arquivo) != 0;
+        if (fclose(arquivo) != 0) falhou = 1;
+
+        if (falhou) {
+            fprintf(stderr, "[ERRO] Falha ao gravar o arquivo '%s': ", ARQ_HISTORICO);
+            perror("");
+            goto fim;
+        }
+
+        printf("[OK] %zu pedidos do histórico gravados em '%s'.\n",
+            s->historico->tamanho, ARQ_HISTORICO);
     } else {
         puts(LINHA_PADRAO);
         historico_listar(s->historico);
         puts(LINHA_PADRAO);
     }
 
+    fim:
     pausar(PAUSA_PADRAO);
 }
 

@@ -2,6 +2,7 @@
 #include "tipos.h"
 #include "utils.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "pedido.h"
 
@@ -52,13 +53,17 @@ int historico_registrar(Historico *hist, Pedido pedido) {
     return 1;
 }
 
-void historico_listar(const Historico *hist) {
-    if (hist == NULL || hist->inicio == NULL) return;
+void historico_listar_arquivo(FILE *saida, const Historico *hist) {
+    if (saida == NULL || hist == NULL || hist->inicio == NULL) return;
 
-    imprimir_cabecalho_pedidos();
+    imprimir_cabecalho_pedidos_arquivo(saida);
     for (const NoHistorico *no = hist->inicio; no != NULL; no = no->prox) {
-        imprimir_pedido(&no->pedido);
+        imprimir_pedido_arquivo(saida, &no->pedido);
     }
+}
+
+void historico_listar(const Historico *hist) {
+    historico_listar_arquivo(stdout, hist);
 }
 
 const Pedido *historico_buscar(const Historico *hist, int codigo) {

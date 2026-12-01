@@ -1,4 +1,5 @@
 #include "ui_relatorio.h"
+#include "caminhos_dados.h"
 #include "entrada.h"
 #include "historico.h"
 #include "menu.h"
@@ -102,12 +103,41 @@ static void acao_relatorio_ordenado(struct Sistema *s) {
         return;
     }
 
-    puts(LINHA_PADRAO);
-    imprimir_cabecalho_pedidos();
-    for (size_t i = 0; i < tam; i++) {
-        imprimir_pedido(&vet_pedidos[i]);
+    if (tam > 30) {
+        printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_RELATORIO);
+        FILE *arquivo = fopen(ARQ_RELATORIO, "w");
+
+        if (arquivo == NULL) {
+            fprintf(stderr, "[ERRO] Falha ao criar o arquivo '%s': ", ARQ_RELATORIO);
+            perror("");
+            goto fim;
+        }
+
+        imprimir_cabecalho_pedidos_arquivo(arquivo);
+        for (size_t i = 0; i < tam; i++) {
+            imprimir_pedido_arquivo(arquivo, &vet_pedidos[i]);
+        }
+
+        int falhou = ferror(arquivo) != 0;
+        if (fclose(arquivo) != 0) falhou = 1;
+
+        if (falhou) {
+            fprintf(stderr, "[ERRO] Falha ao gravar o arquivo '%s': ", ARQ_RELATORIO);
+            perror("");
+            goto fim;
+        }
+
+        printf("[OK] %zu pedidos do relatório gravados em '%s'.\n", tam, ARQ_RELATORIO);
+    } else {
+        puts(LINHA_PADRAO);
+        imprimir_cabecalho_pedidos();
+        for (size_t i = 0; i < tam; i++) {
+            imprimir_pedido(&vet_pedidos[i]);
+        }
+        puts(LINHA_PADRAO);
     }
-    puts(LINHA_PADRAO);
+
+    fim:
     free(vet_pedidos);
     pausar(PAUSA_PADRAO);
 }

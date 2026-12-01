@@ -1,4 +1,5 @@
 #include "ui_pedido.h"
+#include "caminhos_dados.h"
 #include "entrada.h"
 #include "heap.h"
 #include "menu.h"
@@ -88,13 +89,43 @@ static void acao_despachar_pedido(struct Sistema *s) {
 static void acao_listar_pendentes(struct Sistema *s) {
     if (s->fila.tamanho == 0) {
         fprintf(stderr, "[AVISO] Nenhum pedido pendente. ");
+        goto fim;
+    } 
+    
+    if (s->fila.tamanho > 30) {
+        printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_PEDIDOS);
+        FILE *arquivo = fopen(ARQ_PEDIDOS, "w");
+
+        if (arquivo == NULL) {
+            fprintf(stderr, "[ERRO] Falha ao criar o arquivo '%s': ", ARQ_PEDIDOS);
+            perror("");
+            goto fim;
+        }
+
+        imprimir_cabecalho_pedidos_arquivo(arquivo);
+        for (size_t i = 0; i < s->fila.tamanho; i++) {
+            imprimir_pedido_arquivo(arquivo, &s->fila.dados[i]);
+        }
+
+        int falhou = ferror(arquivo) != 0;
+        if (fclose(arquivo) != 0) falhou = 1;
+
+        if (falhou) {
+            fprintf(stderr, "[ERRO] Falha ao gravar o arquivo '%s': ", ARQ_PEDIDOS);
+            perror("");
+            goto fim;
+        }
+
+        printf("[OK] %zu pedidos pendentes gravados em '%s'.\n", s->fila.tamanho, 
+            ARQ_PEDIDOS);
     } else {
         imprimir_cabecalho_pedidos();
         for (size_t i = 0; i < s->fila.tamanho; i++) {
             imprimir_pedido(&s->fila.dados[i]);
         }
-    }
+    } 
 
+    fim:
     pausar(PAUSA_PADRAO);
 }
 
