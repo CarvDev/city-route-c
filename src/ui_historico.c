@@ -9,6 +9,8 @@
 #include <stdio.h>
 
 static void acao_listar_historico(struct Sistema *s) {
+    int paginado = 0;
+
     if (s->historico->tamanho == 0) {
         fprintf(stderr, "[AVISO] Nenhum pedido despachado. ");
         goto fim;
@@ -37,6 +39,7 @@ static void acao_listar_historico(struct Sistema *s) {
 
         printf("[OK] %zu pedidos do histórico gravados em '%s'.\n",
             s->historico->tamanho, ARQ_HISTORICO);
+        paginado = paginar_arquivo(ARQ_HISTORICO);
     } else {
         puts(LINHA_PADRAO);
         historico_listar(s->historico);
@@ -44,7 +47,7 @@ static void acao_listar_historico(struct Sistema *s) {
     }
 
     fim:
-    pausar(PAUSA_PADRAO);
+    if (!paginado) pausar(PAUSA_PADRAO);
 }
 
 static void acao_buscar_historico(struct Sistema *s) {

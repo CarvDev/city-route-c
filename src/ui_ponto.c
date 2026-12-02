@@ -95,12 +95,15 @@ static void acao_buscar_ponto(struct Sistema *s) {
 }
 
 static void acao_listar_pontos(struct Sistema *s) {
+    int paginado = 0;
+    size_t qtd = 0;
+
     if (s->pontos == NULL) {
         fprintf(stderr, "[AVISO] Nenhum ponto cadastrado. ");
         goto fim;
     }
 
-    size_t qtd = bst_contar(s->pontos);
+    qtd = bst_contar(s->pontos);
 
     if (qtd > 30) {
         printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_PONTOS);
@@ -124,6 +127,7 @@ static void acao_listar_pontos(struct Sistema *s) {
         }
 
         printf("[OK] %zu pontos gravados em '%s'.\n", qtd, ARQ_PONTOS);
+        paginado = paginar_arquivo(ARQ_PONTOS);
     } else {
         puts(LINHA_PADRAO);
         bst_listar_em_ordem(s->pontos);
@@ -131,7 +135,7 @@ static void acao_listar_pontos(struct Sistema *s) {
     }
 
     fim:
-    pausar(PAUSA_PADRAO);
+    if (!paginado) pausar(PAUSA_PADRAO);
 }
 
 static void acao_excluir_ponto(struct Sistema *s) {
