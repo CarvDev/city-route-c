@@ -8,6 +8,10 @@
 #include <string.h>
 #include <time.h>
 
+static EstatisticasOrdenacao falha_ordenacao(ErroOrdenacao motivo) {
+    return (EstatisticasOrdenacao){ .segundos = -1, .erro = motivo };
+}
+
 // Etapa merge do Merge Sort
 // Ordena os elementos no vetor auxiliar e depois envia de volta para o original
 static void merge(unsigned char *base, unsigned char *aux, size_t tam, size_t esq,
@@ -60,12 +64,15 @@ EstatisticasOrdenacao merge_sort(void *vet, size_t qtd_elementos,
     if (qtd_elementos < 2 || tam_elemento < 1) 
         return (EstatisticasOrdenacao){0};
 
-    if (vet == NULL || cmp == NULL || mul_estoura_size(qtd_elementos, tam_elemento))
-        return (EstatisticasOrdenacao){ .segundos = -1 };
+    if (vet == NULL || cmp == NULL)
+        return falha_ordenacao(ORDENACAO_ARGUMENTO_INVALIDO);
+
+    if (mul_estoura_size(qtd_elementos, tam_elemento))
+        return falha_ordenacao(ORDENACAO_OVERFLOW);
 
     unsigned char *aux = malloc(qtd_elementos * tam_elemento);
     if (aux == NULL) 
-        return (EstatisticasOrdenacao){ .segundos = -1 };
+        return falha_ordenacao(ORDENACAO_SEM_MEMORIA);
     
     EstatisticasOrdenacao estatisticas = {0};
     clock_t inicio = clock();
@@ -83,13 +90,16 @@ EstatisticasOrdenacao insertion_sort(void *vet, size_t qtd_elementos,
     if (qtd_elementos < 2 || tam_elemento < 1) 
         return (EstatisticasOrdenacao){0};
 
-    if (vet == NULL || cmp == NULL || mul_estoura_size(qtd_elementos, tam_elemento))
-        return (EstatisticasOrdenacao){ .segundos = -1 };
+    if (vet == NULL || cmp == NULL)
+        return falha_ordenacao(ORDENACAO_ARGUMENTO_INVALIDO);
+
+    if (mul_estoura_size(qtd_elementos, tam_elemento))
+        return falha_ordenacao(ORDENACAO_OVERFLOW);
 
     unsigned char *base = vet;
     unsigned char *chave = malloc(tam_elemento);
     if (chave == NULL)
-        return (EstatisticasOrdenacao){ .segundos = -1 };
+        return falha_ordenacao(ORDENACAO_SEM_MEMORIA);
 
     EstatisticasOrdenacao estatisticas = {0};
     clock_t inicio = clock();
@@ -121,7 +131,8 @@ EstatisticasOrdenacao insertion_sort(void *vet, size_t qtd_elementos,
 }
 
 int estatisticas_falharam(const EstatisticasOrdenacao *estatisticas) {
-    return estatisticas == NULL || estatisticas->segundos < 0;
+    return estatisticas == NULL || estatisticas->segundos < 0 ||
+        estatisticas->erro != ORDENACAO_OK;
 }
 
 void imprimir_estatisticas(const EstatisticasOrdenacao *estatisticas, const char *algoritmo) {
@@ -131,8 +142,28 @@ void imprimir_estatisticas(const EstatisticasOrdenacao *estatisticas, const char
     printf("Estatísticas: %s\n", nome);
     puts(LINHA_PADRAO);
 
+    if (estatisticas == NULL) {
+        printf("Ordenação não concluída: estatísticas inválidas (ponteiro nulo).\n");
+        puts(LINHA_PADRAO);
+        return;
+    }
+
     if (estatisticas_falharam(estatisticas)) {
-        printf("Ordenação não concluída.\n");
+        printf("Ordenação não concluída: ");
+        switch (estatisticas->erro) {
+            case ORDENACAO_ARGUMENTO_INVALIDO:
+                printf("vetor ou função de comparação inválidos.\n");
+                break;
+            case ORDENACAO_OVERFLOW:
+                printf("tamanho do vetor excede o limite representável.\n");
+                break;
+            case ORDENACAO_SEM_MEMORIA:
+                printf("falha ao alocar memória auxiliar.\n");
+                break;
+            default:
+                printf("motivo desconhecido (falha reportada sem código).\n");
+                break;
+        }
         puts(LINHA_PADRAO);
         return;
     }

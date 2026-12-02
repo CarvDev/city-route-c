@@ -69,16 +69,27 @@ static void embaralhar(int *vetor, size_t tamanho) {
     }
 }
 
+static void definir_erro_sistema(ErroSistema *erro, ErroSistema motivo) {
+    if (erro != NULL) *erro = motivo;
+}
+
 /* Funções públicas */
 
-int sistema_iniciar(Sistema *s) {
-    if (s == NULL) return 0;
+int sistema_iniciar(Sistema *s, ErroSistema *erro) {
+    if (s == NULL) {
+        definir_erro_sistema(erro, SIS_ARGUMENTO_INVALIDO);
+        return 0;
+    }
 
     s->pontos = NULL;
     s->fila = (HeapPedidos){0};
     s->historico = historico_inicializar();
-    if (s->historico == NULL) return 0;
+    if (s->historico == NULL) {
+        definir_erro_sistema(erro, SIS_SEM_MEMORIA);
+        return 0;
+    }
 
+    definir_erro_sistema(erro, SIS_OK);
     return 1;
 }
 
@@ -94,70 +105,152 @@ void sistema_encerrar(Sistema *s) {
     s->historico = NULL;
 }
 
-int sistema_despachar(Sistema *s, Pedido *saida) {
-    if (s == NULL) return 0;
+int sistema_despachar(Sistema *s, Pedido *saida, ErroSistema *erro) {
+    if (s == NULL) {
+        definir_erro_sistema(erro, SIS_ARGUMENTO_INVALIDO);
+        return 0;
+    }
 
     const Pedido *proximo = heap_proximo(&s->fila);
-    if (proximo == NULL) return 0;
+    if (proximo == NULL) {
+        definir_erro_sistema(erro, SIS_SEM_PEDIDOS);
+        return 0;
+    }
+
+    if (s->historico == NULL) {
+        definir_erro_sistema(erro, SIS_SEM_MEMORIA);
+        return 0;
+    }
+
+    if (s->historico->tamanho == SIZE_MAX) {
+        definir_erro_sistema(erro, SIS_OVERFLOW);
+        return 0;
+    }
 
     // Se o registro falhar, o pedido continua na fila.
-    if (!historico_registrar(s->historico, *proximo)) return 0;
+    if (!historico_registrar(s->historico, *proximo)) {
+        definir_erro_sistema(erro, SIS_SEM_MEMORIA);
+        return 0;
+    }
 
-    return heap_extrair(&s->fila, saida);
+    if (!heap_extrair(&s->fila, saida)) {
+        definir_erro_sistema(erro, SIS_SEM_PEDIDOS);
+        return 0;
+    }
+
+    definir_erro_sistema(erro, SIS_OK);
+    return 1;
 }
 
-int sistema_excluir_ponto(Sistema *s, int id) {
-    if (s == NULL) return 0;
+int sistema_excluir_ponto(Sistema *s, int id, ErroSistema *erro) {
+    if (s == NULL) {
+        definir_erro_sistema(erro, SIS_ARGUMENTO_INVALIDO);
+        return 0;
+    }
 
     for (size_t i = 0; i < s->fila.tamanho; i++) {
-        if (s->fila.dados[i].id_destino == id) return 0;
+        if (s->fila.dados[i].id_destino == id) {
+            definir_erro_sistema(erro, SIS_PONTO_COM_PENDENCIAS);
+            return 0;
+        }
     }
 
     int ok = 0;
     s->pontos = bst_remover(s->pontos, id, &ok);
-    return ok;
+    if (!ok) {
+        definir_erro_sistema(erro, SIS_PONTO_INEXISTENTE);
+        return 0;
+    }
+
+    definir_erro_sistema(erro, SIS_OK);
+    return 1;
 }
 
-int sistema_inserir_pedido(Sistema *s, Pedido pedido) {
-    if (s == NULL || pedido.prioridade < 1 || pedido.prioridade > 3 ||
+int sistema_inserir_pedido(Sistema *s, Pedido pedido, ErroSistema *erro) {
+    if (s == NULL || s->historico == NULL) {
+        definir_erro_sistema(erro, SIS_ARGUMENTO_INVALIDO);
+        return 0;
+    }
+
+    if (pedido.prioridade < 1 || pedido.prioridade > 3 ||
         !isfinite(pedido.peso) || pedido.peso <= 0 ||
-        !isfinite(pedido.valor) || pedido.valor < 0 ||
-        bst_buscar(s->pontos, pedido.id_destino) == NULL ||
-        historico_buscar(s->historico, pedido.cod_rastreio) != NULL) {
+        !isfinite(pedido.valor) || pedido.valor < 0) {
+        definir_erro_sistema(erro, SIS_DADOS_INVALIDOS);
+        return 0;
+    }
+
+    if (bst_buscar(s->pontos, pedido.id_destino) == NULL) {
+        definir_erro_sistema(erro, SIS_DESTINO_INEXISTENTE);
+        return 0;
+    }
+
+    if (historico_buscar(s->historico, pedido.cod_rastreio) != NULL) {
+        definir_erro_sistema(erro, SIS_RASTREIO_DUPLICADO);
         return 0;
     }
 
     for (size_t i = 0; i < s->fila.tamanho; i++) {
-        if (s->fila.dados[i].cod_rastreio == pedido.cod_rastreio) return 0;
+        if (s->fila.dados[i].cod_rastreio == pedido.cod_rastreio) {
+            definir_erro_sistema(erro, SIS_RASTREIO_DUPLICADO);
+            return 0;
+        }
     }
 
-    return heap_inserir(&s->fila, pedido);
+    if (s->fila.proxima_ordem == ULONG_MAX) {
+        definir_erro_sistema(erro, SIS_OVERFLOW);
+        return 0;
+    }
+
+    if (!heap_inserir(&s->fila, pedido)) {
+        definir_erro_sistema(erro, SIS_SEM_MEMORIA);
+        return 0;
+    }
+
+    definir_erro_sistema(erro, SIS_OK);
+    return 1;
 }
 
-int sistema_carga_teste(Sistema *s, size_t qtd_pontos, size_t qtd_pedidos) {
-    if (s == NULL || qtd_pontos == 0 || qtd_pedidos == 0) return 0;
-    if (qtd_pontos > (size_t)INT_MAX) return 0;
-    if (mul_estoura_size(qtd_pedidos, 2)) return 0;
+int sistema_carga_teste(Sistema *s, size_t qtd_pontos, size_t qtd_pedidos,
+    ErroSistema *erro) 
+{
+    if (s == NULL || qtd_pontos == 0 || qtd_pedidos == 0) {
+        definir_erro_sistema(erro, SIS_ARGUMENTO_INVALIDO);
+        return 0;
+    }
+
+    if (qtd_pontos > (size_t)INT_MAX || mul_estoura_size(qtd_pedidos, 2)) {
+        definir_erro_sistema(erro, SIS_OVERFLOW);
+        return 0;
+    }
 
     const size_t total_cods = qtd_pedidos * 2;
-    if (total_cods > (size_t)INT_MAX - COD_RASTREIO_BASE) return 0;
-    if (mul_estoura_size(qtd_pontos, sizeof(int)) ||
+    if (total_cods > (size_t)INT_MAX - COD_RASTREIO_BASE ||
+        mul_estoura_size(qtd_pontos, sizeof(int)) ||
         mul_estoura_size(total_cods, sizeof(int))) {
+        definir_erro_sistema(erro, SIS_OVERFLOW);
         return 0;
     }
 
     int resultado = 0;
+    ErroSistema motivo = SIS_OK;
     unsigned long ordem_chegada = 0;
     int *ids_pontos = NULL;
     int *cods_rastreio = NULL;
 
     // Reset seguro: descarta o estado atual antes de repovoar as estruturas.
     sistema_encerrar(s);
-    if (!sistema_iniciar(s)) return 0;
+    ErroSistema erro_iniciar = SIS_OK;
+    if (!sistema_iniciar(s, &erro_iniciar)) {
+        definir_erro_sistema(erro, erro_iniciar);
+        return 0;
+    }
 
     ids_pontos = malloc(qtd_pontos * sizeof *ids_pontos);
     cods_rastreio = malloc(total_cods * sizeof *cods_rastreio);
-    if (ids_pontos == NULL || cods_rastreio == NULL) goto falha;
+    if (ids_pontos == NULL || cods_rastreio == NULL) {
+        motivo = SIS_SEM_MEMORIA;
+        goto falha;
+    }
 
     semear_aleatorio();
 
@@ -178,7 +271,10 @@ int sistema_carga_teste(Sistema *s, size_t qtd_pontos, size_t qtd_pedidos) {
 
         int ok = 0;
         s->pontos = bst_inserir(s->pontos, ponto, &ok);
-        if (!ok) goto falha;
+        if (!ok) {
+            motivo = SIS_SEM_MEMORIA;
+            goto falha;
+        }
     }
 
     // Códigos de rastreio únicos e embaralhados (caso médio dos RF11/RF12).
@@ -196,10 +292,20 @@ int sistema_carga_teste(Sistema *s, size_t qtd_pontos, size_t qtd_pedidos) {
         pedido.peso = (float)sorteio_double(PESO_MIN, PESO_MAX);
         pedido.valor = (float)sorteio_double(VALOR_MIN, VALOR_MAX);
 
-        if (!sistema_inserir_pedido(s, pedido)) goto falha;
+        ErroSistema erro_insercao = SIS_OK;
+        if (!sistema_inserir_pedido(s, pedido, &erro_insercao)) {
+            motivo = erro_insercao;
+            goto falha;
+        }
 
         // Uma a cada duas inserções é despachada, respeitando prioridade/FIFO.
-        if (i % 2 == 1 && !sistema_despachar(s, NULL)) goto falha;
+        if (i % 2 == 1) {
+            ErroSistema erro_despacho = SIS_OK;
+            if (!sistema_despachar(s, NULL, &erro_despacho)) {
+                motivo = erro_despacho;
+                goto falha;
+            }
+        }
     }
 
     resultado = 1;
@@ -207,5 +313,6 @@ int sistema_carga_teste(Sistema *s, size_t qtd_pontos, size_t qtd_pedidos) {
 falha:
     free(ids_pontos);
     free(cods_rastreio);
+    definir_erro_sistema(erro, resultado ? SIS_OK : motivo);
     return resultado;
 }

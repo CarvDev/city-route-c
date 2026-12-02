@@ -79,11 +79,27 @@ Pedido *gerar_relatorio_ordenado(const Historico *hist, Criterio c, size_t *ptr_
 void comparar_ordenacoes(const Pedido *vet_base, size_t tam, Criterio c,
     EstatisticasOrdenacao *ptr_status_insert, EstatisticasOrdenacao *ptr_status_merge)
 {
-    if (vet_base == NULL || ptr_status_insert == NULL || ptr_status_merge == NULL) return;
+    if (ptr_status_insert == NULL || ptr_status_merge == NULL) return;
+
+    if (vet_base == NULL) {
+        *ptr_status_insert = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_ARGUMENTO_INVALIDO};
+        *ptr_status_merge = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_ARGUMENTO_INVALIDO};
+        return;
+    }
+
+    if (tam < 2) {
+        *ptr_status_insert = (EstatisticasOrdenacao){0};
+        *ptr_status_merge = (EstatisticasOrdenacao){0};
+        return;
+    }
 
     if (mul_estoura_size(tam, sizeof(Pedido))) {
-        *ptr_status_insert = (EstatisticasOrdenacao){.segundos = -1};
-        *ptr_status_merge  = (EstatisticasOrdenacao){.segundos = -1};
+        *ptr_status_insert = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_OVERFLOW};
+        *ptr_status_merge = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_OVERFLOW};
         return;
     }
     const size_t tam_bytes = tam * sizeof(Pedido);
@@ -95,8 +111,10 @@ void comparar_ordenacoes(const Pedido *vet_base, size_t tam, Criterio c,
     erro_alocacao |= (vet_insert == NULL);
 
     if (erro_alocacao) {
-        *ptr_status_insert = (EstatisticasOrdenacao){.segundos = -1};
-        *ptr_status_merge = (EstatisticasOrdenacao){.segundos = -1};
+        *ptr_status_insert = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_SEM_MEMORIA};
+        *ptr_status_merge = (EstatisticasOrdenacao){
+            .segundos = -1, .erro = ORDENACAO_SEM_MEMORIA};
         free(vet_merge);
         free(vet_insert);
         return;

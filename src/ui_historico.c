@@ -49,10 +49,12 @@ static void acao_listar_historico(struct Sistema *s) {
 
 static void acao_buscar_historico(struct Sistema *s) {
     int codigo;
+    ErroEntrada erro = ENTRADA_OK;
 
     printf("Código de rastreio: ");
-    if (!ler_int(&codigo)) {
-        fprintf(stderr, "[AVISO] Código de rastreio inválido. ");
+    if (!ler_int(&codigo, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("código de rastreio", erro);
         pausar(PAUSA_PADRAO);
         return;
     }

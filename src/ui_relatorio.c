@@ -37,7 +37,7 @@ static void exibir_resultado_comparacao(Criterio c, const EstatisticasOrdenacao 
     imprimir_estatisticas(ptr_status_merge, "Merge Sort");
 }
 
-static int solicitar_criterio(Criterio *c) {
+static int solicitar_criterio(Criterio *c, ErroEntrada *erro) {
     puts(LINHA_PADRAO);
     printf("Critério a ser utilizado:\n");
     printf("1 - Por Código de Rastreio\n");
@@ -45,11 +45,13 @@ static int solicitar_criterio(Criterio *c) {
     exibir_prompt();
 
     int c_lido;
-    if (!ler_int(&c_lido)) return 0;
+    if (!ler_int(&c_lido, erro)) return 0;
     switch (c_lido) {
         case 1: *c = POR_RASTREIO; return 1;
         case 2: *c = POR_VALOR;    return 1;
-        default:                   return 0;
+        default:
+            if (erro != NULL) *erro = ENTRADA_INVALIDA;
+            return 0;
     }
 }
 
@@ -61,9 +63,11 @@ static void acao_comparar_algoritmos(struct Sistema *s) {
     }
 
     Criterio c;
+    ErroEntrada erro = ENTRADA_OK;
     EstatisticasOrdenacao status_insert = {0};
     EstatisticasOrdenacao status_merge = {0};
-    if (!solicitar_criterio(&c)) {
+    if (!solicitar_criterio(&c, &erro)) {
+        if (erro == ENTRADA_FIM) return;
         fprintf(stderr, "[AVISO] Critério inválido. ");
         pausar(PAUSA_PADRAO);
         return;
@@ -73,6 +77,7 @@ static void acao_comparar_algoritmos(struct Sistema *s) {
     Pedido *vet_pedidos = historico_copiar(s->historico, &tam);
     if (vet_pedidos == NULL) {
         fprintf(stderr, "[ERRO] Falha ao alocar memória para cópia de histórico\n");
+        pausar(PAUSA_PADRAO);
         return;
     }
 
@@ -89,7 +94,9 @@ static void acao_relatorio_ordenado(struct Sistema *s) {
     }
 
     Criterio c;
-    if (!solicitar_criterio(&c)) {
+    ErroEntrada erro = ENTRADA_OK;
+    if (!solicitar_criterio(&c, &erro)) {
+        if (erro == ENTRADA_FIM) return;
         fprintf(stderr, "[AVISO] Critério inválido. ");
         pausar(PAUSA_PADRAO);
         return;
@@ -149,17 +156,17 @@ static int sistema_tem_dados(const struct Sistema *s) {
     return 0;
 }
 
-static int confirmar_substituicao(void) {
+static int confirmar_substituicao(ErroEntrada *erro) {
     char resposta[8];
 
     fprintf(stderr, "[AVISO] A carga apagará todos os dados atuais. ");
     printf("Confirmar? (S/N): ");
-    if (!ler_string(resposta, sizeof resposta)) return 0;
+    if (!ler_string(resposta, sizeof resposta, erro)) return 0;
 
     return resposta[0] == 's' || resposta[0] == 'S';
 }
 
-static int solicitar_quantidade_carga(size_t *qtd) {
+static int solicitar_quantidade_carga(size_t *qtd, ErroEntrada *erro) {
     puts(LINHA_PADRAO);
     printf("Quantidade de pontos e pedidos:\n");
     printf("1 - 100\n");
@@ -168,32 +175,43 @@ static int solicitar_quantidade_carga(size_t *qtd) {
     exibir_prompt();
 
     int opcao;
-    if (!ler_int(&opcao)) return 0;
+    if (!ler_int(&opcao, erro)) return 0;
 
     switch (opcao) {
         case 1: *qtd = 100;   return 1;
         case 2: *qtd = 1000;  return 1;
         case 3: *qtd = 10000; return 1;
-        default:              return 0;
+        default:
+            if (erro != NULL) *erro = ENTRADA_INVALIDA;
+            return 0;
     }
 }
 
 static void acao_carga_teste(struct Sistema *s) {
-    if (sistema_tem_dados(s) && !confirmar_substituicao()) {
+    ErroEntrada erro = ENTRADA_OK;
+
+    if (sistema_tem_dados(s) && !confirmar_substituicao(&erro)) {
+        if (erro == ENTRADA_FIM) return;
         fprintf(stderr, "[AVISO] Operação cancelada. ");
         pausar(PAUSA_PADRAO);
         return;
     }
 
     size_t qtd;
-    if (!solicitar_quantidade_carga(&qtd)) {
+    if (!solicitar_quantidade_carga(&qtd, &erro)) {
+        if (erro == ENTRADA_FIM) return;
         fprintf(stderr, "[AVISO] Quantidade inválida. ");
         pausar(PAUSA_PADRAO);
         return;
     }
 
-    if (!sistema_carga_teste(s, qtd, qtd)) {
-        fprintf(stderr, "[ERRO] Falha ao gerar a carga inicial. ");
+    ErroSistema erro_sistema = SIS_OK;
+    if (!sistema_carga_teste(s, qtd, qtd, &erro_sistema)) {
+        avisar_erro_sistema(erro_sistema);
+        if (erro_sistema != SIS_ARGUMENTO_INVALIDO &&
+            erro_sistema != SIS_OVERFLOW) {
+            fprintf(stderr, "Os dados anteriores foram descartados. ");
+        }
         pausar(PAUSA_PADRAO);
         return;
     }

@@ -40,10 +40,18 @@ typedef enum {
     POR_VALOR
 } Criterio;
 
+typedef enum {
+    ORDENACAO_OK = 0,
+    ORDENACAO_ARGUMENTO_INVALIDO,
+    ORDENACAO_OVERFLOW,
+    ORDENACAO_SEM_MEMORIA
+} ErroOrdenacao;
+
 typedef struct {
     unsigned long comparacoes;
     unsigned long movimentacoes;
     double segundos;
+    ErroOrdenacao erro;
 } EstatisticasOrdenacao;
 
 typedef struct {
