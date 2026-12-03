@@ -7,6 +7,7 @@
 #endif
 
 #include "caminhos_dados.h"
+#include "entrada.h"
 #include "menu.h"
 #include "sistema.h"
 #include "utils.h"
@@ -58,8 +59,16 @@ int main(int argc, char **argv) {
 
     // Inicia o sistema
     Sistema s;
-    if (!sistema_iniciar(&s)) return 1;
+    ErroSistema erro = SIS_OK;
+    if (!sistema_iniciar(&s, &erro)) {
+        avisar_erro_sistema(erro);
+        fprintf(stderr, "\n");
+        return 1;
+    }
     iniciar_menu(&s);
+    if (entrada_fim_de_entrada()) {
+        fprintf(stderr, "\n[AVISO] Entrada encerrada. O programa será finalizado.\n");
+    }
     sistema_encerrar(&s);
     return 0;
 }

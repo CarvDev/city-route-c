@@ -41,6 +41,14 @@ void exibir_prompt(void);
 void exibir_ajuda(void);
 
 /*
+ * Função: avisar_erro_sistema.
+ * Complexidade Temporal: O(1) no pior caso.
+ * Imprime em stderr uma mensagem específica para o motivo de falha de uma
+ * operação de negócio. Não imprime nada para SIS_OK.
+ */
+void avisar_erro_sistema(ErroSistema erro);
+
+/*
  * Função: executar_menu.
  * Complexidade Temporal: O(n) por iteração do laço (exibicao dos n itens),
  * mais o custo da acao escolhida; o numero de iteracoes depende do usuario.

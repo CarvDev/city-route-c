@@ -32,8 +32,9 @@ FuncaoCompara get_funcao_cmp(Criterio c);
  * Merge Sort, usando o critério `c`, e grava as estatísticas em
  * `ptr_status_insert` e `ptr_status_merge`. O vetor original não é modificado.
  * Use `estatisticas_falharam()` para verificar se alguma ordenação falhou.
- * Se algum ponteiro de entrada for NULL, a função não faz nada.
- * Se o critério `c` for inválido, gera falha (`segundos` definidos como -1).
+ * Os campos `erro` das estatísticas detalham a causa: argumento inválido
+ * (por exemplo, critério inexistente), overflow de tamanho ou falha de
+ * alocação. Se algum ponteiro de saída for NULL, a função não faz nada.
  */
 void comparar_ordenacoes(const Pedido *vet_base, size_t tam, Criterio c,
     EstatisticasOrdenacao *ptr_status_insert, EstatisticasOrdenacao *ptr_status_merge);

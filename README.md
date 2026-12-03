@@ -159,7 +159,7 @@ Após compilar (seção 5), execute `./cityroute`. O programa abre no **Menu Pri
 0 - Sair
 ```
 
-Digite o número da opção e pressione `ENTER`. Em qualquer submenu, `0` volta ao menu principal; no menu principal, `0` encerra o programa e libera a memória. Após cada operação, a mensagem `Pressione ENTER para continuar...` exige um `ENTER` extra. Opções inválidas exibem um aviso e retornam ao menu.
+Digite o número da opção e pressione `ENTER`. Em qualquer submenu, `0` volta ao menu principal; no menu principal, `0` encerra o programa e libera a memória. Após cada operação, a mensagem `Pressione ENTER para continuar...` exige um `ENTER` extra. Opções inválidas exibem um aviso e retornam ao menu. Se a entrada padrão for encerrada (`Ctrl+D`), o programa avisa e finaliza sem entrar em loop.
 
 ### Fluxo recomendado
 
@@ -174,7 +174,7 @@ Digite o número da opção e pressione `ENTER`. Em qualquer submenu, `0` volta 
 |-------|---------------------|
 | Opções, IDs, códigos e prioridade | Inteiros, um por linha; prioridade aceita somente `1`, `2` ou `3` |
 | Nome do local | Texto não vazio de até 99 caracteres (aceita acentos) |
-| Latitude e longitude | Números decimais finitos, com `.` como separador (ex.: `-14.8167`) |
+| Latitude e longitude | Números decimais finitos, com `.` ou `,` como separador (ex.: `-14.8167` ou `-14,8167`) |
 | Peso (kg) | Decimal finito maior que `0` |
 | Valor (R$) | Decimal finito maior ou igual a `0` |
 | Código de rastreio | Inteiro único: não pode repetir entre pendentes nem no histórico |

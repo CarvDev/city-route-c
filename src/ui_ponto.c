@@ -14,10 +14,12 @@ static void exibir_ponto(const PontoEntrega *p) {
 
 static void acao_cadastrar_ponto(struct Sistema *s) {
     PontoEntrega p = {0};
+    ErroEntrada erro = ENTRADA_OK;
 
     printf("ID do ponto: ");
-    if (!ler_int(&p.id_ponto)) {
-        fprintf(stderr, "[AVISO] ID inválido. ");
+    if (!ler_int(&p.id_ponto, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("ID do ponto", erro);
         pausar(PAUSA_PADRAO);
         return;
     }
@@ -29,8 +31,9 @@ static void acao_cadastrar_ponto(struct Sistema *s) {
     }
 
     printf("Nome do local: ");
-    if (!ler_string(p.nome_local, sizeof(p.nome_local))) {
-        fprintf(stderr, "[AVISO] Nome inválido. ");
+    if (!ler_string(p.nome_local, sizeof(p.nome_local), &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("nome do local", erro);
         fprintf(stderr, "O nome deve ter menos de 100 caracteres ");
         fprintf(stderr, "e não deve ser vazio. ");
         pausar(PAUSA_PADRAO);
@@ -38,15 +41,17 @@ static void acao_cadastrar_ponto(struct Sistema *s) {
     }
 
     printf("Latitude: ");
-    if (!ler_double(&p.latitude)) {
-        fprintf(stderr, "[AVISO] Latitude inválida. ");
+    if (!ler_double(&p.latitude, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("latitude", erro);
         pausar(PAUSA_PADRAO);
         return;
     }
 
     printf("Longitude: ");
-    if (!ler_double(&p.longitude)) {
-        fprintf(stderr, "[AVISO] Longitude inválida. ");
+    if (!ler_double(&p.longitude, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("longitude", erro);
         pausar(PAUSA_PADRAO);
         return;
     }
@@ -66,10 +71,12 @@ static void acao_cadastrar_ponto(struct Sistema *s) {
 
 static void acao_buscar_ponto(struct Sistema *s) {
     int id;
+    ErroEntrada erro = ENTRADA_OK;
 
     printf("ID do ponto: ");
-    if (!ler_int(&id)) {
-        fprintf(stderr, "[AVISO] ID inválido. ");
+    if (!ler_int(&id, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("ID do ponto", erro);
         pausar(PAUSA_PADRAO);
         return;
     }
@@ -129,16 +136,19 @@ static void acao_listar_pontos(struct Sistema *s) {
 
 static void acao_excluir_ponto(struct Sistema *s) {
     int id;
+    ErroEntrada erro = ENTRADA_OK;
 
     printf("ID do ponto: ");
-    if (!ler_int(&id)) {
-        fprintf(stderr, "[AVISO] ID inválido. ");
+    if (!ler_int(&id, &erro)) {
+        if (erro == ENTRADA_FIM) return;
+        avisar_erro_entrada("ID do ponto", erro);
         pausar(PAUSA_PADRAO);
         return;
     }
 
-    if (!sistema_excluir_ponto(s, id)) {
-        fprintf(stderr, "[AVISO] Ponto inexistente ou com pedidos pendentes. ");
+    ErroSistema erro_sistema = SIS_OK;
+    if (!sistema_excluir_ponto(s, id, &erro_sistema)) {
+        avisar_erro_sistema(erro_sistema);
         pausar(PAUSA_PADRAO);
         return;
     }

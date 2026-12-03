@@ -49,7 +49,7 @@ void exibir_ajuda(void) {
         "Dados digitados:\n"
         "  Inteiros: um valor por linha (ID, rastreio, prioridade 1/2/3).\n"
         "  Nome do local: texto não vazio de até 99 caracteres.\n"
-        "  Decimais: use ponto como separador (ex.: -14.8167); peso > 0 e valor >= 0.\n"
+        "  Decimais: use ponto ou vírgula (ex.: -14.8167 ou -14,8167); peso > 0 e valor >= 0.\n"
         "  Prioridade: 1 Expressa, 2 VIP, 3 Convencional; desempate por ordem de chegada.\n"
         "\n"
         "Exemplos:\n"
@@ -57,6 +57,43 @@ void exibir_ajuda(void) {
         "  ./cityroute --help    Exibe este manual.\n"
         "  ./cityroute -h        Atalho para --help."
     );
+}
+
+void avisar_erro_sistema(ErroSistema erro) {
+    switch (erro) {
+        case SIS_OK:
+            break;
+        case SIS_ARGUMENTO_INVALIDO:
+            fprintf(stderr, "[ERRO] Operação inválida. ");
+            break;
+        case SIS_DADOS_INVALIDOS:
+            fprintf(stderr, "[AVISO] Dados do pedido inválidos. ");
+            break;
+        case SIS_SEM_MEMORIA:
+            fprintf(stderr, "[ERRO] Falha de alocação de memória. ");
+            break;
+        case SIS_DESTINO_INEXISTENTE:
+            fprintf(stderr, "[AVISO] Destino inexistente: cadastre o ponto antes de inserir o pedido. ");
+            break;
+        case SIS_RASTREIO_DUPLICADO:
+            fprintf(stderr, "[AVISO] Código de rastreio já utilizado em outro pedido. ");
+            break;
+        case SIS_PONTO_COM_PENDENCIAS:
+            fprintf(stderr, "[AVISO] O ponto possui pedidos pendentes e não pode ser excluído. ");
+            break;
+        case SIS_PONTO_INEXISTENTE:
+            fprintf(stderr, "[AVISO] Ponto de entrega não encontrado. ");
+            break;
+        case SIS_SEM_PEDIDOS:
+            fprintf(stderr, "[AVISO] Nenhum pedido pendente. ");
+            break;
+        case SIS_OVERFLOW:
+            fprintf(stderr, "[ERRO] Limite numérico excedido. ");
+            break;
+        default:
+            fprintf(stderr, "[ERRO] Falha desconhecida. ");
+            break;
+    }
 }
 
 // Imprime o prompt definido globalmente
@@ -97,6 +134,8 @@ void executar_menu(const char *titulo, const ItemMenu *itens,
     const char *rotulo_saida = (itens == ITENS_PRINCIPAL)? "Sair" : "Voltar";
 
     for (;;) {
+        if (entrada_fim_de_entrada()) return;
+
         exibir_cabecalho(titulo);
         for (size_t i = 0; i < n; i++) {
             printf("%zu - %s\n", i + 1, itens[i].rotulo);
@@ -106,8 +145,10 @@ void executar_menu(const char *titulo, const ItemMenu *itens,
 
         exibir_prompt();
         int opcao;
-        if (!ler_int(&opcao)) {
-            fprintf(stderr, "[ERRO] Falha na leitura da opção\n");
+        ErroEntrada erro = ENTRADA_OK;
+        if (!ler_int(&opcao, &erro)) {
+            if (erro == ENTRADA_FIM) return;
+            avisar_erro_entrada("opção", erro);
             pausar(PAUSA_PADRAO);
             continue;
         }
