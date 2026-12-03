@@ -87,6 +87,8 @@ static void acao_comparar_algoritmos(struct Sistema *s) {
 }
 
 static void acao_relatorio_ordenado(struct Sistema *s) {
+    int paginado = 0;
+
     if (s->historico->tamanho == 0 || s->historico->inicio == NULL) {
         fprintf(stderr, "[AVISO] Histórico vazio. ");
         pausar(PAUSA_PADRAO);
@@ -135,6 +137,7 @@ static void acao_relatorio_ordenado(struct Sistema *s) {
         }
 
         printf("[OK] %zu pedidos do relatório gravados em '%s'.\n", tam, ARQ_RELATORIO);
+        paginado = paginar_arquivo(ARQ_RELATORIO);
     } else {
         puts(LINHA_PADRAO);
         imprimir_cabecalho_pedidos();
@@ -146,7 +149,7 @@ static void acao_relatorio_ordenado(struct Sistema *s) {
 
     fim:
     free(vet_pedidos);
-    pausar(PAUSA_PADRAO);
+    if (!paginado) pausar(PAUSA_PADRAO);
 }
 
 static int sistema_tem_dados(const struct Sistema *s) {

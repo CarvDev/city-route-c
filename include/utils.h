@@ -63,3 +63,14 @@ int criar_diretorio(const char *nome);
  * (inclusive se `nome` for NULL, vazio, não existir ou for um arquivo).
  */
 int diretorio_existe(const char *nome);
+
+/*
+ * Função: paginar_arquivo.
+ * Complexidade Temporal: O(1) no pior caso, desconsiderando o tempo de execução
+ * do paginador externo.
+ * Tenta exibir o arquivo indicado por `caminho` com `less` ou `more`,
+ * conforme a disponibilidade no sistema operacional. Retorna 1 se um paginador
+ * foi executado, ou 0 caso contrário (caminho inválido, arquivo inacessível,
+ * paginador indisponível ou falha na execução), sem emitir mensagens.
+ */
+int paginar_arquivo(const char *caminho);

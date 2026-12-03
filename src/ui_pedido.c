@@ -148,10 +148,12 @@ static void acao_despachar_pedido(struct Sistema *s) {
 }
 
 static void acao_listar_pendentes(struct Sistema *s) {
+    int paginado = 0;
+
     if (s->fila.tamanho == 0) {
         fprintf(stderr, "[AVISO] Nenhum pedido pendente. ");
         goto fim;
-    } 
+    }
     
     if (s->fila.tamanho > 30) {
         printf("[AVISO] Iniciando a gravação do arquivo '%s'...\n", ARQ_PEDIDOS);
@@ -177,17 +179,18 @@ static void acao_listar_pendentes(struct Sistema *s) {
             goto fim;
         }
 
-        printf("[OK] %zu pedidos pendentes gravados em '%s'.\n", s->fila.tamanho, 
+        printf("[OK] %zu pedidos pendentes gravados em '%s'.\n", s->fila.tamanho,
             ARQ_PEDIDOS);
+        paginado = paginar_arquivo(ARQ_PEDIDOS);
     } else {
         imprimir_cabecalho_pedidos();
         for (size_t i = 0; i < s->fila.tamanho; i++) {
             imprimir_pedido(&s->fila.dados[i]);
         }
-    } 
+    }
 
     fim:
-    pausar(PAUSA_PADRAO);
+    if (!paginado) pausar(PAUSA_PADRAO);
 }
 
 static const ItemMenu ITENS_PEDIDOS[] = {
