@@ -124,12 +124,7 @@ int paginar_arquivo(const char *caminho) {
     if (arquivo == NULL) return 0;
     if (fclose(arquivo) != 0) return 0;
 
-    #ifdef _WIN32
-        static const char *const paginadores[] = { "more", "less" };
-    #else
-        static const char *const paginadores[] = { "less", "more" };
-    #endif
-
+    static const char *const paginadores[] = { "more", "less" };
     for (size_t i = 0; i < NUM_ITENS(paginadores); i++) {
         if (comando_disponivel(paginadores[i]) &&
             executar_paginador(paginadores[i], caminho)) {

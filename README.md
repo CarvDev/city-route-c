@@ -159,7 +159,17 @@ Após compilar (seção 5), execute `./cityroute`. O programa abre no **Menu Pri
 0 - Sair
 ```
 
-Digite o número da opção e pressione `ENTER`. Em qualquer submenu, `0` volta ao menu principal; no menu principal, `0` encerra o programa e libera a memória. Após cada operação, a mensagem `Pressione ENTER para continuar...` exige um `ENTER` extra. Opções inválidas exibem um aviso e retornam ao menu. Se a entrada padrão for encerrada (`Ctrl+D`), o programa avisa e finaliza sem entrar em loop.
+Digite o número da opção e pressione `ENTER`. Em qualquer submenu, `0` volta ao menu principal; no menu principal, `0` encerra o programa e libera a memória. Após cada operação, a mensagem `Pressione ENTER para continuar...` exige um `ENTER` extra. Quando uma listagem tem mais de 30 itens, ela é gravada em `dados/` e exibida com `more` ou `less`, conforme a disponibilidade do sistema; nesse caso, a pausa extra é omitida. Se nenhum paginador estiver disponível, o programa informa o arquivo gerado e mantém a pausa. Opções inválidas exibem um aviso e retornam ao menu. Se a entrada padrão for encerrada (`Ctrl+D`), o programa avisa e finaliza sem entrar em loop.
+
+### Como usar o paginador
+
+Quando a listagem é aberta em `more` ou `less`:
+
+- **Descer:** seta para baixo, `Page Down`, `ESPAÇO` ou `ENTER`.
+- **Subir:** seta para cima ou `Page Up`. Esse recurso nem sempre está disponível, especialmente no `more`.
+- **Sair:** pressione `q` para encerrar o paginador e voltar ao menu.
+
+Se nenhum paginador estiver disponível, o arquivo permanece em `dados/` para ser aberto manualmente.
 
 ### Fluxo recomendado
 
