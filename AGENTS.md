@@ -78,12 +78,12 @@ Os testes usam assert. Nunca compilá-los com -DNDEBUG.
   - bool é proibido. 1 significa sucesso e 0 falha.
   - Ponteiros NULL indicam falha de alocação.
 - float/double devem ser verificados com isfinite na entrada.
+- Prefira usar `#pragma once` ao invés de `#include guards` tradicionais. 
 
 ## Estado atual / cuidados
 
-- O menu principal integra os módulos, mas parte das funcionalidades ainda
-  está como stub (ações `NULL` em `ui_pedido.c`, `ui_historico.c` e na carga
-  automática de `ui_relatorio.c`).
+- Verifique a seção "Checklist" no `README.md` para consultar o estado atual 
+  do projeto
 - Não marque itens no checklist do `README.md` sem implementar e verificar o
   comportamento correspondente.
 - Só faça commit/push quando explicitamente solicitado.

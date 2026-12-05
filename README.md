@@ -268,16 +268,57 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
 | 2. Implementação e Integração | 03/12 | Código-fonte funcional e modularizado com menu interativo integrando BST, Heap e Histórico | 45% |
 | 3. Testes, Relatório e Defesa Oral | 07/12 | Testes unitários, relatório técnico em PDF e apresentação no laboratório com perguntas individuais | 40% |
 
-## 9. Análise de desempenho (a preencher)
+## 9. Análise de desempenho
+
+### Por Rastreio
 
 | N | Algoritmo | Tempo (s) | Comparações | Movimentações |
-|-----|-----------|-----------|-------------|---------------|
-| 100 | Insertion Sort (O(n²)) | | | |
-| 100 | Merge Sort (O(n log n)) | | | |
-| 1.000 | Insertion Sort (O(n²)) | | | |
-| 1.000 | Merge Sort (O(n log n)) | | | |
-| 10.000 | Insertion Sort (O(n²)) | | | |
-| 10.000 | Merge Sort (O(n log n)) | | | |
+| --- | --- | --- | --- | --- |
+| 100 | Insertion Sort (O(n²)) | 0,000026 | 2.598 | 2.702 |
+| 100 | Merge Sort (O(n log n)) | 0,000022 | 542 | 1.344 |
+| 1.000 | Insertion Sort (O(n²)) | 0,001944 | 249.741 | 250.746 |
+| 1.000 | Merge Sort (O(n log n)) | 0,000243 | 8.706 | 19.952 |
+| 10.000 | Insertion Sort (O(n²)) | 0,200872 | 25.009.707 | 25.019.715 |
+| 10.000 | Merge Sort (O(n log n)) | 0,003153 | 120.457 | 267.232 |
+
+### Por Valor
+
+| N | Algoritmo | Tempo (s) | Comparações | Movimentações |
+| --- | --- | --- | --- | --- |
+| 100 | Insertion Sort (O(n²)) | 0,000026 | 2.577 | 2.680 |
+| 100 | Merge Sort (O(n log n)) | 0,000020 | 542 | 1.344 |
+| 1.000 | Insertion Sort (O(n²)) | 0,002053 | 251.332 | 252.337 |
+| 1.000 | Merge Sort (O(n log n)) | 0,000228 | 8.707 | 19.952 |
+| 10.000 | Insertion Sort (O(n²)) | 0,201527 | 25.007.960 | 25.017.967 |
+| 10.000 | Merge Sort (O(n log n)) | 0,003249 | 120.461 | 267.232 |
+
+### Ambiente de Execução e Compilação
+
+* **Host:** Aspire A515-51G V1.21
+* **Sistema Operacional:** Arch Linux x86_64
+* **Kernel:** Linux 7.2.8-1-cachyos-bore
+* **Processador (CPU):** Intel(R) Core(TM) i5-8250U (8 threads) @ 3.40 GHz
+* **Temperatura Média:** 52.0°C
+* **Perfil de Energia:** Modo desempenho do `tlp` ativo, com poucos processos abertos em primeiro plano durante a bateria de benchmarks.
+* **Versão do GCC:** 16.2.1 (20260810)
+* **Comando de Compilação:**
+
+  ```bash
+  gcc -Wall -Wextra -pedantic -std=c11 -Iinclude src/*.c -DNDEBUG -O3 -o cityroute
+  ```
+
+### Síntese Comparativa e Conclusões
+
+1. **Complexidade Assintótica na Prática:**
+   * O **Insertion Sort** confirmou sua complexidade de caso médio Θ(N²): ao multiplicar N por 10 (de 100 → 1000 → 10000), o número de comparações e o tempo de execução escalaram por um fator próximo a 100× em cada salto.
+   * O **Merge Sort** manteve o comportamento Θ(N log N), apresentando crescimento quase linear e altamente previsível.
+
+2. **Determinismo nas Movimentações:**
+   * Observa-se que o número de movimentações do **Merge Sort** é estritamente determinístico e invariante em relação à distribuição inicial dos dados para um mesmo tamanho de entrada, pois a árvore de recursão e as cópias dos subvetores auxiliares ocorrem independentemente da ordenação prévia.
+
+3. **Impacto do Critério de Ordenação (Rastreio vs. Valor):**
+   * O **Insertion Sort** apresentou tempos ligeiramente superiores no critério *Por Valor* em comparação ao critério *Por Rastreio* para N=1000 e N=10000.
+   * O **Merge Sort** mostrou-se altamente resiliente à variação do critério, mantendo tempos praticamente idênticos em ambos os cenários.
 
 ## 10. Checklist
 
@@ -310,7 +351,7 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
   - [ ] Validado nos testes unitários
 - [x] Manual de uso e execução no `README.md`
 - [ ] Relatório técnico em PDF
-- [ ] Comparação de algoritmos para N = 100, 1.000 e 10.000 documentada
+- [x] Comparação de algoritmos para N = 100, 1.000 e 10.000 documentada
 - [ ] Demonstração prática no laboratório com perguntas individuais para os membros da equipe
 
 ### Opcionais
@@ -323,7 +364,7 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
   - [ ] Alvo agregador de testes (`test`)
   - [ ] Limpeza (`clean`)
 - [x] Manual em CLI com `--help`
-- [ ] Detalhar feedback e mensagens de erro
+- [x] Detalhar feedback e mensagens de erro
 - [ ] Interface gráfica
 
 ## 11. Autoria
