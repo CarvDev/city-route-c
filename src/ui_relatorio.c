@@ -159,6 +159,60 @@ static int sistema_tem_dados(const struct Sistema *s) {
     return 0;
 }
 
+static int executar_benchmark_rodada(struct Sistema *s, size_t qtd) {
+    ErroSistema erro_sistema = SIS_OK;
+    if (!sistema_carga_teste(s, qtd, qtd, &erro_sistema)) {
+        fprintf(stderr, "[ERRO] Falha ao carregar %zu dados de teste: ", qtd);
+        avisar_erro_sistema(erro_sistema);
+        return 0;
+    }
+
+    size_t tam = 0;
+    Pedido *vet_pedidos = historico_copiar(s->historico, &tam);
+    if (vet_pedidos == NULL) {
+        fprintf(stderr, "[ERRO] Falha ao copiar histórico para benchmark (%zu dados).\n", qtd);
+        return 0;
+    }
+
+    const Criterio criterios[] = { POR_RASTREIO, POR_VALOR };
+    for (size_t i = 0; i < NUM_ITENS(criterios); i++) {
+        EstatisticasOrdenacao status_insert = {0};
+        EstatisticasOrdenacao status_merge = {0};
+        comparar_ordenacoes(vet_pedidos, tam, criterios[i], &status_insert, &status_merge);
+        exibir_resultado_comparacao(criterios[i], &status_insert, &status_merge);
+    }
+
+    free(vet_pedidos);
+    return 1;
+}
+
+int executar_benchmark(struct Sistema *s) {
+    if (s == NULL) {
+        fprintf(stderr, "[ERRO] Sistema inválido para benchmark.\n");
+        return 0;
+    }
+
+    const size_t quantidades[] = { 100, 1000, 10000 };
+    for (size_t i = 0; i < NUM_ITENS(quantidades); i++) {
+        size_t qtd = quantidades[i];
+        puts(LINHA_PADRAO);
+        printf("Benchmark com %zu dados de teste\n", qtd);
+        puts(LINHA_PADRAO);
+
+        if (!executar_benchmark_rodada(s, qtd)) return 0;
+
+        /* Descarta os dados antes da próxima rodada/fim. */
+        sistema_encerrar(s);
+        ErroSistema erro = SIS_OK;
+        if (!sistema_iniciar(s, &erro)) {
+            avisar_erro_sistema(erro);
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
 static int confirmar_substituicao(ErroEntrada *erro) {
     char resposta[8];
 

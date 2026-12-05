@@ -10,6 +10,7 @@
 #include "entrada.h"
 #include "menu.h"
 #include "sistema.h"
+#include "ui_relatorio.h"
 #include "utils.h"
 
 int main(int argc, char **argv) {
@@ -28,6 +29,7 @@ int main(int argc, char **argv) {
     setlocale(LC_NUMERIC, "C"); // Manter '.' como separador decimal
     
     /* --- Tratamento dos argumentos cli --- */
+    int modo_benchmark = 0;
     // --help
     if (argc == 2 && argv[1] != NULL &&
         (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
@@ -35,14 +37,19 @@ int main(int argc, char **argv) {
         return 0;
     }
 
-    // Argumentos desconhecidos
-    if (argc != 1) {
+    // --benchmark
+    if (argc == 2 && argv[1] != NULL && strcmp(argv[1], "--benchmark") == 0) {
+        modo_benchmark = 1;
+    } 
+    
+    // uso incorreto da cli
+    if (argc != 1 && !modo_benchmark) {
         if (argc == 2 && argv[1] != NULL) {
             fprintf(stderr, "[ERRO] Opção desconhecida: %s\n", argv[1]);
         } else {
             fprintf(stderr, "[ERRO] Número de argumentos inválido.\n");
         }
-        fprintf(stderr, "Uso: %s [--help]\n", argv[0]);
+        fprintf(stderr, "Uso: %s [--help] [--benchmark]\n", argv[0]);
         return 1;
     }
 
@@ -65,6 +72,13 @@ int main(int argc, char **argv) {
         fprintf(stderr, "\n");
         return 1;
     }
+
+    if (modo_benchmark) {
+        int ok = executar_benchmark(&s);
+        sistema_encerrar(&s);
+        return ok ? 0 : 1;
+    }
+
     iniciar_menu(&s);
     if (entrada_fim_de_entrada()) {
         fprintf(stderr, "\n[AVISO] Entrada encerrada. O programa será finalizado.\n");

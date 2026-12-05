@@ -31,8 +31,9 @@ void exibir_ajuda(void) {
         "  ./cityroute [OPÇÕES]\n"
         "\n"
         "Opções:\n"
-        "  -h, --help    Exibe este manual e encerra sem abrir o menu.\n"
-        "  (nenhuma)     Inicia o menu interativo.\n"
+        "  -h, --help     Exibe este manual e encerra sem abrir o menu.\n"
+        "  --benchmark    Executa benchmark (100, 1.000, 10.000 dados) e encerra.\n"
+        "  (nenhuma)      Inicia o menu interativo.\n"
         "\n"
         "Menu principal:\n"
         "  1 - Pontos de Entrega   Cadastrar, buscar, listar e excluir pontos (BST).\n"
@@ -57,9 +58,9 @@ void exibir_ajuda(void) {
         "  Prioridade: 1 Expressa, 2 VIP, 3 Convencional; desempate por ordem de chegada.\n"
         "\n"
         "Exemplos:\n"
-        "  ./cityroute           Inicia o menu interativo.\n"
-        "  ./cityroute --help    Exibe este manual.\n"
-        "  ./cityroute -h        Atalho para --help."
+        "  ./cityroute             Inicia o menu interativo.\n"
+        "  ./cityroute --help      Exibe este manual.\n"
+        "  ./cityroute --benchmark Executa o benchmark e encerra."
     );
 }
 
