@@ -107,17 +107,58 @@ Regra de prioridade: Expressa (`1`) > VIP (`2`) > Convencional (`3`). Empate res
 │   ├── ui_ponto.c
 │   └── ui_relatorio.c
 ├── tests/                   # Testes unitários
-│   └── test_bst.c
+│   ├── test_bst.c
+│   ├── test_heap.c
+│   ├── test_historico.c
+│   ├── test_ordenacao.c
+│   └── test_relatorio.c
 ├── .gitignore
 ├── AGENTS.md
 ├── LICENSE                  # Licença MIT
+├── Makefile                 # Compilação, testes e limpeza
 └── README.md
 ```
 ## 5. Compilação, execução e CI
 
 **Requisitos:** compilador C com suporte a C11 (GCC ou Clang recomendados).
 
-### Programa principal
+### Makefile
+
+O projeto inclui um `Makefile` compatível com GNU Make. O alvo padrão é `all`.
+
+| Alvo | Descrição | Saída |
+|------|-----------|-------|
+| `all` (padrão) | Compila o programa principal com otimização (`-O2`) e `-DNDEBUG` | `cityroute` |
+| `debug` | Compila com depuração (`-g -O0 -UNDEBUG`) e ASan/UBSan | `cityroute_debug` |
+| `test` | Compila e executa toda a suíte de testes | binários em `tests/bin/` |
+| `test-bst` | Compila e executa o teste da BST | `tests/bin/test_bst` |
+| `test-heap` | Compila e executa o teste do heap | `tests/bin/test_heap` |
+| `test-historico` | Compila e executa o teste do histórico | `tests/bin/test_historico` |
+| `test-ordenacao` | Compila e executa o teste de ordenação | `tests/bin/test_ordenacao` |
+| `test-relatorio` | Compila e executa o teste de relatórios | `tests/bin/test_relatorio` |
+| `clean` | Remove `build/`, `tests/bin/`, `cityroute` e `cityroute_debug` | — |
+| `help` | Exibe a lista de alvos | — |
+
+```bash
+make            # equivale a make all
+make debug
+make test
+make test-bst
+make clean
+make help
+```
+
+As compilações usam `-std=c11 -Wall -Wextra -pedantic -Werror -Iinclude`. Os objetos e arquivos de dependência ficam em `build/obj/` (release) e `build/debug/` (debug), permitindo recompilação incremental. Os testes são compilados com `-g -O0 -UNDEBUG -fsanitize=address,undefined`, sem `NDEBUG`, para manter os `assert` ativos.
+
+As variáveis `CC` (padrão `gcc`), `CFLAGS` (padrão `-O2`), `LDFLAGS`, `LDLIBS`, `DEBUG_CFLAGS` e `DEBUG_LDFLAGS` podem ser sobrescritas na linha de comando. Por exemplo:
+
+```bash
+make CC=clang CFLAGS="-O3"
+```
+
+### Compilação Manual
+
+#### Programa principal
 
 ```bash
 gcc -Wall -Wextra -pedantic -std=c11 -Iinclude src/*.c -o cityroute
@@ -133,13 +174,35 @@ gcc -Wall -Wextra -pedantic -std=c11 -fsanitize=address,undefined -g -Iinclude s
 ./cityroute
 ```
 
-### Testes unitários
+#### Testes unitários
 
 Os testes devem ser compilados **sem** a macro `NDEBUG` (`-UNDEBUG`) para manter todas as asserções (`assert`) ativas:
 
 ```bash
-gcc -Wall -Wextra -pedantic -std=c11 -g -O0 -UNDEBUG -fsanitize=address,undefined -Iinclude tests/test_bst.c src/bst.c -o test_bst
-./test_bst
+mkdir -p tests/bin
+F="-Wall -Wextra -pedantic -std=c11 -Werror -g -O0 -UNDEBUG -fsanitize=address,undefined -Iinclude"
+
+# Bst
+gcc $F tests/test_bst.c src/bst.c -o tests/bin/test_bst
+
+# Heap
+gcc $F tests/test_heap.c src/heap.c -o tests/bin/test_heap
+
+# Histórico
+gcc $F tests/test_historico.c src/historico.c src/pedido.c -o tests/bin/test_historico
+
+# Ordenação
+gcc $F tests/test_ordenacao.c src/ordenacao.c -o tests/bin/test_ordenacao
+
+# Relatórios
+gcc $F tests/test_relatorio.c src/ordenacao.c src/relatorio.c src/historico.c src/pedido.c -o tests/bin/test_relatorio
+
+# Execução dos testes
+tests/bin/test_bst
+tests/bin/test_heap
+tests/bin/test_historico
+tests/bin/test_ordenacao
+tests/bin/test_relatorio
 ```
 
 ### Integração Contínua (GitHub Actions)
@@ -341,14 +404,15 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
 
 ### Etapa 3: Testes, Relatório e Defesa Oral (40% da Nota) - 07/12
 
-- [ ] Suíte completa de testes unitários
+- [x] Suíte completa de testes unitários
   - [x] Teste unitário: BST
-  - [ ] Teste unitário: Heap
-  - [ ] Teste unitário: Histórico
-  - [ ] Teste unitário: Ordenação e Relatórios
-- [ ] Sem warnings, sem segfaults, sem vazamentos de memória
+  - [x] Teste unitário: Heap
+  - [x] Teste unitário: Histórico
+  - [x] Teste unitário: Ordenação
+  - [x] Teste unitário: Relatórios
+- [x] Sem warnings, sem segfaults, sem vazamentos de memória
   - [x] Validado no teste geral interativo
-  - [ ] Validado nos testes unitários
+  - [x] Validado nos testes unitários
 - [x] Manual de uso e execução no `README.md`
 - [ ] Relatório técnico em PDF
 - [x] Comparação de algoritmos para N = 100, 1.000 e 10.000 documentada
@@ -357,12 +421,12 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
 ### Opcionais
 
 - [ ] QA interno
-- [ ] Makefile ou CMake
-  - [ ] Compilação padrão otimizada (`all`)
-  - [ ] Compilação de depuração (`debug`)
-  - [ ] Testes individuais (`test-bst`, `test-heap`, `test-historico`, `test-ordenacao`)
-  - [ ] Alvo agregador de testes (`test`)
-  - [ ] Limpeza (`clean`)
+- [x] Makefile ou CMake
+  - [x] Compilação padrão otimizada (`all`)
+  - [x] Compilação de depuração (`debug`)
+  - [x] Testes individuais (`test-bst`, `test-heap`, `test-historico`, `test-ordenacao`, `test-relatorio`)
+  - [x] Alvo agregador de testes (`test`)
+  - [x] Limpeza (`clean`)
 - [x] Manual em CLI com `--help`
 - [x] Detalhar feedback e mensagens de erro
 - [ ] Interface gráfica

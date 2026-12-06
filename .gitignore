@@ -1,6 +1,10 @@
 ### Custom ###
 cityroute
+cityroute_debug
 dados/
+build/
+tests/bin/
+!tests/*.c
 
 ### C ###
 # Prerequisites
