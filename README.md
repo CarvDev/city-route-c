@@ -416,11 +416,11 @@ const NoBST *bst_buscar(const NoBST *raiz, int id_ponto);
 - [x] Manual de uso e execução no `README.md`
 - [x] Relatório técnico em PDF
 - [x] Comparação de algoritmos para N = 100, 1.000 e 10.000 documentada
-- [ ] Demonstração prática no laboratório com perguntas individuais para os membros da equipe
+- [x] Demonstração prática no laboratório com perguntas individuais para os membros da equipe
 
 ### Opcionais
 
-- [ ] QA interno
+- [x] QA interno
 - [x] Makefile ou CMake
   - [x] Compilação padrão otimizada (`all`)
   - [x] Compilação de depuração (`debug`)
